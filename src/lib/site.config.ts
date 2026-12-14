@@ -195,26 +195,35 @@ export type SiteConfig = {
 
 export const siteConfig: SiteConfig = {
   name: 'Tribute Aviation',
-  tagline: 'Tribute Aviation',
+  tagline: 'Back In The Fight',
   mission:
-    'bettilt bettilt bettilt giriş pinup pinco pinco bahsegel bahsegel giriş paribahis giriş paribahis casinomhub rokubet slotbey pinco casino siteleri bahis siteleri bettilt',
+    'Tribute Aviation is a nonprofit which serves combat Veterans through coordinating experiential therapy events centered around aviation.',
   // Empty = the footer's Donate / Volunteer links email contactEmail instead.
-  donationUrl: '',
-  volunteerUrl: '',
+  donationUrl: 'https://tribute-aviation.com/donate/',
+  volunteerUrl: 'https://tribute-aviation.com/volunteer/',
   description:
-    'bettilt bettilt bettilt giriş pinup pinco pinco bahsegel bahsegel giriş paribahis giriş paribahis casinomhub rokubet slotbey pinco casino siteleri bahis siteleri bettilt',
+    'Tribute Aviation is a nonprofit which serves combat Veterans through coordinating experiential therapy events centered around aviation.',
   shortDescription:
-    'bettilt bettilt bettilt giriş pinup pinco pinco bahsegel bahsegel giriş paribahis giriş paribahis casinomhub rokubet slotbey pinco casino siteleri bahis siteleri bettilt',
+    'Tribute Aviation is a nonprofit which serves combat Veterans through coordinating experiential therapy events centered around aviation.',
   url: 'https://tribute-aviation.com',
   twitterHandle: '',
-  contactEmail: '',
-  keywords: ['Tribute Aviation'],
+  contactEmail: 'info@tribute-aviation.com',
+  keywords: ['Tribute Aviation', 'veterans', 'aviation therapy', 'Williamsburg VA'],
   themeColor: '#ffffff',
   vulnerabilityDisclosurePath: '/vulnerability-disclosure-policy',
-  social: [],
+  social: [
+    { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=100091575343647' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/company/93619804' },
+  ],
   ein: '',
-  phone: { display: '', tel: '' },
-  addresses: [],
+  phone: { display: '757-354-2705', tel: '+17573542705' },
+  addresses: [
+    {
+      label: 'Location',
+      lines: ['Williamsburg, VA'],
+      mapUrl: 'https://www.google.com/maps/search/?api=1&query=Williamsburg%2C+VA',
+    },
+  ],
   taxStatusLabel: '',
   guidestar: { sealUrl: '', profileUrl: '', directProfileUrl: '' },
   supportedBy: {
@@ -225,17 +234,7 @@ export const siteConfig: SiteConfig = {
   // parentOrg is intentionally unset: this template is for standalone
   // charities by default. Set it only for a genuine "a project of"
   // fiscal-sponsorship relationship.
-  pending: [
-    'email',
-    'phone',
-    'address',
-    'ein',
-    'guidestar',
-    'social',
-    'team',
-    'donationUrl',
-    'volunteerUrl',
-  ],
+  pending: ['ein', 'guidestar', 'team'],
 }
 
 function configuredBasePath(): string {
