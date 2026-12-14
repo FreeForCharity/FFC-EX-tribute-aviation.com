@@ -9,9 +9,9 @@
  *
  * The new page reuses the clone's home page as the shell, with the live site's
  * own 404 wording. 404.html is served at whatever depth the missing URL had,
- * so the clone's document-relative links are pinned with a <base> tag. The
- * base is chosen in the browser: the repo path on the github.io preview, "/"
- * on the custom domain, so one build serves both.
+ * so the clone's document-relative links are pinned with a <base> tag taken
+ * from NEXT_PUBLIC_BASE_PATH: the repo path on the github.io preview, "/" on
+ * the custom domain (deploy.yml picks it from public/CNAME).
  *
  *   node scripts/ffc-site-404.mjs [outDir]       (default: out)
  */
@@ -21,7 +21,6 @@ import { fileURLToPath } from 'node:url'
 import { contentRegion } from './ffc-wrap-policy-pages.mjs'
 
 export const NOT_FOUND_MARKER = 'ffc-site-404'
-const REPO_PATH = '/FFC-EX-tribute-aviation.com/'
 
 export function build404(shellHtml) {
   const shell = String(shellHtml)
@@ -31,8 +30,8 @@ export function build404(shellHtml) {
     `<div id="${NOT_FOUND_MARKER}" style="max-width:860px;margin:80px auto;padding:0 20px;` +
     `text-align:center;line-height:1.7"><h1>404</h1>` +
     `<p>This page could not be found.</p>` +
-    `<p><a class="wp-element-button" href="index.html" style="display:inline-block;` +
-    `background:#face01;color:#ffffff;border-radius:6px;padding:.6em 1.4em;` +
+    `<p><a class="wp-element-button" href="./" style="display:inline-block;` +
+    `background:#face01;color:#000000;border-radius:6px;padding:.6em 1.4em;` +
     `text-decoration:none">Back to the home page</a></p></div>`
   let out = shell.slice(0, region[0]) + block + shell.slice(region[1])
   out = out.replace(
@@ -46,13 +45,16 @@ export function build404(shellHtml) {
     ''
   )
   out = out.replace(/<meta\b[^>]*name=["']description["'][^>]*>/gi, '')
-  // <base> must come before any relative URL in <head>.
-  const baseScript =
-    `<script>document.write('<base href="' + (/\\.github\\.io$/.test(location.hostname) ? ` +
-    `'${REPO_PATH}' : '/') + '">')</script>`
+  // <base> must come before any relative URL in <head>. It is written as a
+  // static tag from the build's base path (deploy.yml sets
+  // NEXT_PUBLIC_BASE_PATH to /<repo> for the github.io preview and to "" once
+  // public/CNAME exists), because the browser's preload scanner honours a
+  // static <base> but not one written by script: the script version made the
+  // 404 request ~18 assets at the wrong path before it styled itself.
+  const basePath = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '')
   out = out.replace(
     /<head(\s[^>]*)?>/i,
-    (m) => `${m}<meta name="robots" content="noindex">${baseScript}`
+    (m) => `${m}<meta name="robots" content="noindex"><base href="${basePath}/">`
   )
   return out
 }
