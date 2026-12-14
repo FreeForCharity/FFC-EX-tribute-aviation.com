@@ -233,7 +233,17 @@ export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride) {
       () => `</title><link rel="canonical" href="/${route}${depthOverride === 0 ? '' : '/'}">`,
     );
   }
-  return out;
+  return clearCurrentMenuItem(out);
+}
+
+/**
+ * The shell is the home page, so its menu marks Home as the current page.
+ * Pages built from it (policy pages, the 404) are not Home.
+ */
+export function clearCurrentMenuItem(html) {
+  return String(html)
+    .replace(/(class=["'][^"']*?)\s*\bcurrent(?:-menu-item|_page_item)\b/gi, '$1')
+    .replace(/\saria-current=["']page["']/gi, '');
 }
 
 /** A page Next.js rendered (it loads /_next/ chunks), not a cloned WordPress page. */
