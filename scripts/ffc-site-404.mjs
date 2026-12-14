@@ -9,18 +9,19 @@
  *
  * The new page reuses the clone's home page as the shell, with the live site's
  * own 404 wording. 404.html is served at whatever depth the missing URL had,
- * so the clone's document-relative links are pinned with a <base> tag taken
- * from NEXT_PUBLIC_BASE_PATH: the repo path on the github.io preview, "/" on
- * the custom domain (deploy.yml picks it from public/CNAME).
+ * so the clone's document-relative links are pinned with a <base> tag chosen
+ * in the browser: the repo path on the github.io preview, "/" on the custom
+ * domain, so one build serves both (see build404 for how).
  *
  *   node scripts/ffc-site-404.mjs [outDir]       (default: out)
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { contentRegion } from './ffc-wrap-policy-pages.mjs'
+import { clearCurrentMenuItem, contentRegion } from './ffc-wrap-policy-pages.mjs'
 
 export const NOT_FOUND_MARKER = 'ffc-site-404'
+const REPO_PATH = '/FFC-EX-tribute-aviation.com/'
 
 export function build404(shellHtml) {
   const shell = String(shellHtml)
@@ -45,17 +46,29 @@ export function build404(shellHtml) {
     ''
   )
   out = out.replace(/<meta\b[^>]*name=["']description["'][^>]*>/gi, '')
-  // <base> must come before any relative URL in <head>. It is written as a
-  // static tag from the build's base path (deploy.yml sets
-  // NEXT_PUBLIC_BASE_PATH to /<repo> for the github.io preview and to "" once
-  // public/CNAME exists), because the browser's preload scanner honours a
-  // static <base> but not one written by script: the script version made the
-  // 404 request ~18 assets at the wrong path before it styled itself.
-  const basePath = (process.env.NEXT_PUBLIC_BASE_PATH || '').replace(/\/+$/, '')
-  out = out.replace(
-    /<head(\s[^>]*)?>/i,
-    (m) => `${m}<meta name="robots" content="noindex"><base href="${basePath}/">`
-  )
+  // 404.html is served at whatever path was missing, so its relative URLs
+  // need a <base>, and the right base depends on the host: the repo path on
+  // the github.io preview, "/" on the custom domain. The build cannot know
+  // which (public/CNAME is present before cutover too), so the browser picks.
+  // A script-written <base> alone is not enough: the preload scanner fetches
+  // every relative stylesheet and script in the markup BEFORE the script runs
+  // (18 failed requests per 404). So the whole document after <head> is
+  // written by the same script, where the scanner cannot see it.
+  out = clearCurrentMenuItem(out)
+  const head = /<head(\s[^>]*)?>/i.exec(out)
+  if (!head) return null
+  const cut = head.index + head[0].length
+  const rest = JSON.stringify(out.slice(cut))
+    .replace(/<\//g, '<\\/')
+    .replace(/<!--/g, '<\\!--')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029')
+  out =
+    out.slice(0, cut) +
+    '<meta name="robots" content="noindex">' +
+    `<script>document.write('<base href="' + (/\\.github\\.io$/.test(location.hostname) ? ` +
+    `'${REPO_PATH}' : '/') + '">' + ${rest})</script>` +
+    '<noscript><h1>404</h1><p>This page could not be found.</p></noscript>'
   return out
 }
 
@@ -65,11 +78,21 @@ export function writeSite404(outDir) {
   const page = build404(readFileSync(shellPath, 'utf8'))
   if (!page) return []
   const written = []
-  for (const rel of ['404.html', join('404', 'index.html')]) {
-    const p = join(outDir, rel)
-    if (!existsSync(p)) continue
+  const p = join(outDir, '404.html')
+  if (existsSync(p)) {
     writeFileSync(p, page)
-    written.push(rel)
+    written.push('404.html')
+  }
+  // Next also exports 404/index.html and _not-found/index.html. Pages serves
+  // those as ordinary 200 pages (the second one is the FFC template's), so a
+  // missing URL would have two indexable twins. GitHub Pages only needs
+  // 404.html.
+  for (const dir of ['404', '_not-found']) {
+    const d = join(outDir, dir)
+    if (existsSync(d)) {
+      rmSync(d, { recursive: true, force: true })
+      written.push(`-${dir}/`)
+    }
   }
   return written
 }
