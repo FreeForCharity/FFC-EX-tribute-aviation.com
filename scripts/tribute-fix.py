@@ -104,6 +104,10 @@ def fix(rel):
         s = s.replace('</head>', f'<link id="ffc-site-icon" rel="icon" href="{up}favicon.ico" sizes="any" />'
                       f'<link rel="apple-touch-icon" href="{up}apple-icon.png" /></head>', 1)
 
+    # 10. clean page URLs like the live site (about-us/ not about-us/index.html)
+    s = re.sub(r'href="((?:\.\./)*)((?:[a-z0-9-]+/)?)index\.html(#[^"]*)?"',
+               lambda m: f'href="{(m.group(1) + m.group(2)) or "./"}{m.group(3) or ""}"', s)
+
     if s != orig:
         path.write_text(s, encoding='utf-8')
         print('fixed', rel)
