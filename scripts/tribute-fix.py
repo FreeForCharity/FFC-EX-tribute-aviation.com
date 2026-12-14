@@ -31,9 +31,13 @@ POLICIES = [
 PAGES = ['index.html'] + [p + '/index.html' for p in
                           ['about-us', 'events', 'team', 'volunteer', 'donate', 'contact']]
 
+OLD_BTN_COLOUR = 'background-color:#face01;color:#ffffff;'
 BTN = ('border-width:1px;border-style:solid;border-color:#face01;border-radius:6px;'
-       'background-color:#face01;color:#ffffff;padding:.6em 1.2em;display:inline-block;'
+       'background-color:#face01;color:#000000;padding:.6em 1.2em;display:inline-block;'
        'text-decoration:none;font-weight:600')
+
+FOOTER_CSS = ('<style id="ffc-footer-colour">#ffc-standard-footer{background:#000!important;'
+              'color:#fff!important;border-top:1px solid #333}</style>')
 
 
 def fix(rel):
@@ -84,6 +88,21 @@ def fix(rel):
         f'<p><a href="mailto:{EMAIL}?subject=Please%20add%20me%20to%20the%20Tribute%20Aviation%20newsletter" '
         f'style="{BTN}">Subscribe by email</a></p>',
         s, flags=re.S)
+
+    # 7. readable button text (white on yellow fails contrast; the theme's own
+    #    yellow buttons use black text)
+    s = s.replace(OLD_BTN_COLOUR, 'background-color:#face01;color:#000000;')
+
+    # 8. FFC footer strip: the brand-match script reads the transparent TT3
+    #    <footer> and paints the strip white under the black site footer.
+    if 'id="ffc-footer-colour"' not in s:
+        s = s.replace('</head>', FOOTER_CSS + '</head>', 1)
+
+    # 9. favicon: the copied WP pages carry no icon link, so browsers fell back
+    #    to the root /favicon.ico (FFC's on github.io)
+    if 'id="ffc-site-icon"' not in s:
+        s = s.replace('</head>', f'<link id="ffc-site-icon" rel="icon" href="{up}favicon.ico" sizes="any" />'
+                      f'<link rel="apple-touch-icon" href="{up}apple-icon.png" /></head>', 1)
 
     if s != orig:
         path.write_text(s, encoding='utf-8')
