@@ -215,7 +215,7 @@ export const siteConfig: SiteConfig = {
     { label: 'Facebook', href: 'https://www.facebook.com/profile.php?id=100091575343647' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/company/93619804' },
   ],
-  ein: '',
+  ein: '92-2607376',
   phone: { display: '757-354-2705', tel: '+17573542705' },
   addresses: [
     {
@@ -234,7 +234,7 @@ export const siteConfig: SiteConfig = {
   // parentOrg is intentionally unset: this template is for standalone
   // charities by default. Set it only for a genuine "a project of"
   // fiscal-sponsorship relationship.
-  pending: ['ein', 'guidestar', 'team'],
+  pending: ['guidestar', 'team'],
 }
 
 function configuredBasePath(): string {

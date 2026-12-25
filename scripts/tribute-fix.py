@@ -10,13 +10,22 @@ Idempotent. Run from the repo root:  python3 scripts/tribute-fix.py
 4. The "Blog" menu items are removed: they had no link target in the copy, and
    every post on the live blog is gambling spam from the hack (677 posts, all by
    the spam account, oldest 2026-06-29).
-5. The WPForms contact form (posted to WordPress, cannot work on Pages) becomes
-   email and phone links (Clarke 2026-12-14: "email links for forms").
+5. The WPForms contact form keeps its own fields and look. It posted to
+   WordPress, so public/ffc-mail-forms.js now opens the visitor's email app with
+   the answers filled in.
 6. The footer "Subscribe Newsletter" box (and the Team page "Find Out More"
    box) was a WordPress site-search form in
    disguise (it never subscribed anyone); it becomes an email link. The
    "Join 1,933,300 other subscribers" line is dropped as false.
+11. Every page names its own full address (canonical) and carries a description
+   and share picture; the capture had "./" and no share tags at all.
+12. The old short links (/?p=503 and so on) open the page they stood for.
+13. The cookie notice says what the site really does: it loads no analytics.
+14. Two style rules left by the intruder are gone. They hid WordPress users 7
+   and 10 from the administrator's list of users.
 """
+import html
+import json
 import pathlib
 import re
 
@@ -35,6 +44,52 @@ OLD_BTN_COLOUR = 'background-color:#face01;color:#ffffff;'
 BTN = ('border-width:1px;border-style:solid;border-color:#face01;border-radius:6px;'
        'background-color:#face01;color:#000000;padding:.6em 1.2em;display:inline-block;'
        'text-decoration:none;font-weight:600')
+
+ORIGIN = 'https://tribute-aviation.com'
+DESCRIPTIONS = {
+    '': 'Tribute Aviation is a nonprofit which serves combat Veterans through coordinating '
+        'experiential therapy events centered around aviation.',
+    'about-us': 'How Tribute Aviation brings renewed hope to combat Veterans through flights in a '
+                'Boeing PT-17 Stearman, and the vision of its founder, Kurt Muller.',
+    'events': 'Tribute Aviation flying events for Veterans and their families at the '
+              'Williamsburg-Jamestown Airport, March through October.',
+    'team': 'Meet the board of directors of Tribute Aviation.',
+    'volunteer': 'Volunteer with Tribute Aviation: fundraising coordinator, event general '
+                 'assistant or aircraft crew chief.',
+    'donate': 'Donate to support Tribute Aviation and its flights for combat Veterans.',
+    'contact': 'Contact Tribute Aviation in Williamsburg, Virginia, by email, phone or message.',
+}
+SHORT_LINKS = {'503': 'contact', '549': 'donate', '563': 'volunteer', '586': 'team',
+               '630': 'events', '649': 'about-us'}
+
+CONTACT_FORM = (
+    '<div class="wpforms-container wpforms-container-full" id="wpforms-736">'
+    '<form id="wpforms-form-736" class="wpforms-form" '
+    f'data-ffc-to="{EMAIL}" data-ffc-subject="Message from the Tribute Aviation website">'
+    f'<noscript>Please email us at <a href="mailto:{EMAIL}">{EMAIL}</a>.</noscript>'
+    '<div class="wpforms-field-container">'
+    '<div id="wpforms-736-field_0-container" class="wpforms-field wpforms-field-name">'
+    '<label class="wpforms-field-label" for="wpforms-736-field_0">Name '
+    '<span class="wpforms-required-label">*</span></label>'
+    '<input type="text" id="wpforms-736-field_0" class="wpforms-field-large wpforms-field-required" '
+    'name="name" autocomplete="name" required></div>'
+    '<div id="wpforms-736-field_1-container" class="wpforms-field wpforms-field-email">'
+    '<label class="wpforms-field-label" for="wpforms-736-field_1">Email '
+    '<span class="wpforms-required-label">*</span></label>'
+    '<input type="email" id="wpforms-736-field_1" class="wpforms-field-large wpforms-field-required" '
+    'name="email" autocomplete="email" required></div>'
+    '<div id="wpforms-736-field_2-container" class="wpforms-field wpforms-field-textarea">'
+    '<label class="wpforms-field-label" for="wpforms-736-field_2">Comment or Message</label>'
+    '<textarea id="wpforms-736-field_2" class="wpforms-field-medium" name="message"></textarea></div>'
+    '</div><div class="wpforms-submit-container">'
+    '<button type="submit" id="wpforms-submit-736" class="wpforms-submit">Submit</button>'
+    '</div></form></div>'
+)
+
+NOTICE_OLD = ('This site uses cookies it needs to work and, with your consent, cookies that help us '
+              'understand how visitors use it.')
+NOTICE_NEW = ('This site uses one cookie, to remember your answer here. The video on our home page and '
+              'the map on our contact page come from Google, which may set its own cookies.')
 
 FOOTER_CSS = ('<style id="ffc-footer-colour">#ffc-standard-footer{background:#000!important;'
               'color:#fff!important;border-top:1px solid #333}</style>')
@@ -63,21 +118,20 @@ def fix(rel):
     s = re.sub(r'<p\b[^>]*><a data-type="page" data-id="536"><mark\b[^>]*>Blog</mark></a></p>\s*', '', s)
 
     # 5. contact form
-    m = re.search(r'<div class="wpforms-container[^"]*" id="wpforms-736">.*?</form></div>', s, re.S)
-    if m:
-        block = (
-            '<div class="ffc-contact-links" style="padding:1em 0">'
-            '<h3 class="wp-block-heading">Send us a message</h3>'
-            f'<p>Email us at <a href="mailto:{EMAIL}">{EMAIL}</a> or call '
-            f'<a href="tel:{PHONE_TEL}">{PHONE_DISPLAY}</a>.</p>'
-            f'<p><a href="mailto:{EMAIL}?subject=Message%20from%20the%20Tribute%20Aviation%20website" '
-            f'style="{BTN}">Email Tribute Aviation</a></p></div>'
-        )
-        s = s[:m.start()] + block + s[m.end():]
+    s = re.sub(r'<div class="wpforms-container[^"]*" id="wpforms-736">.*?</form></div>'
+               r'|<div class="ffc-contact-links".*?</a></p></div>',
+               lambda m: CONTACT_FORM, s, flags=re.S)
+    s = re.sub(r'<script id="(?:wpforms|jquery)-[^"]*"[^>]*></script>\s*', '', s)
+    s = re.sub(r"<script[^>]*>\s*(?:/\* <!\[CDATA\[ \*/\s*)?var wpforms_settings[^<]*</script>\s*", '', s)
     if 'wpforms-form' not in s:
         s = re.sub(r"<link rel='stylesheet' id='wpforms-[^>]*>\s*", '', s)
-        s = re.sub(r'<script id="wpforms-[^"]*"[^>]*></script>\s*', '', s)
-        s = re.sub(r"<script[^>]*>\s*(?:/\* <!\[CDATA\[ \*/\s*)?var wpforms_settings[^<]*</script>\s*", '', s)
+    else:
+        if "id='wpforms-full-css'" not in s:
+            s = s.replace('</head>', "<link rel='stylesheet' id='wpforms-full-css' href='" + up +
+                          "wp-content/plugins/wpforms/assets/css/wpforms-full.min9a21.css' media='all' />\n"
+                          '</head>', 1)
+        if 'ffc-mail-forms.js' not in s:
+            s = s.replace('</body>', f'<script defer src="{up}ffc-mail-forms.js"></script>\n</body>', 1)
 
     # 6. fake newsletter box
     s = re.sub(r'<p\b[^>]*>Join 1,933,300 other subscribers</p>\s*', '', s)
@@ -107,6 +161,37 @@ def fix(rel):
     # 10. clean page URLs like the live site (about-us/ not about-us/index.html)
     s = re.sub(r'href="((?:\.\./)*)((?:[a-z0-9-]+/)?)index\.html(#[^"]*)?"',
                lambda m: f'href="{(m.group(1) + m.group(2)) or "./"}{m.group(3) or ""}"', s)
+
+    # 11. address, description and share picture
+    route = rel[:-len('index.html')]
+    url = f'{ORIGIN}/{route}'
+    title = re.search(r'<title>(.*?)</title>', s, re.S).group(1).strip()
+    text = html.escape(DESCRIPTIONS[route.strip('/')], quote=True)
+    s = re.sub(r'<meta name="generator" content="WordPress[^>]*>\s*', '', s)
+    s = re.sub(r'<link rel="canonical"[^>]*>', f'<link rel="canonical" href="{url}" />', s)
+    s = re.sub(r"<link rel='shortlink'[^>]*>\s*", '', s)
+    s = re.sub(r'<!-- ffc-share -->.*?<!-- /ffc-share -->', '', s, flags=re.S)
+    share = [('name', 'description', text), ('property', 'og:type', 'website'),
+             ('property', 'og:site_name', 'Tribute Aviation'), ('property', 'og:title', title),
+             ('property', 'og:description', text), ('property', 'og:url', url),
+             ('property', 'og:image', f'{ORIGIN}/og-card.png'),
+             ('name', 'twitter:card', 'summary_large_image'), ('name', 'twitter:title', title),
+             ('name', 'twitter:description', text), ('name', 'twitter:image', f'{ORIGIN}/og-card.png')]
+    s = s.replace('</head>', '<!-- ffc-share -->' +
+                  ''.join(f'<meta {k}="{n}" content="{v}" />' for k, n, v in share) +
+                  '<!-- /ffc-share --></head>', 1)
+
+    # 12. old short links
+    if rel == 'index.html' and 'id="ffc-short-links"' not in s:
+        s = s.replace('</head>', '<script id="ffc-short-links">(function(){var p=/[?&](?:p|page_id)=(\\d+)/'
+                      '.exec(location.search),m=' + json.dumps(SHORT_LINKS, separators=(',', ':')) +
+                      ';if(p&&m[p[1]])location.replace(m[p[1]]+"/")})()</script></head>', 1)
+
+    # 14. the intruder's rules that hid two WordPress users
+    s = re.sub(r'(?:tr#user-\d+,tr#user_\d+\{display:none!important\}\n?)+', '', s)
+
+    # 13. cookie notice
+    s = s.replace(NOTICE_OLD, NOTICE_NEW)
 
     if s != orig:
         path.write_text(s, encoding='utf-8')

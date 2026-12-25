@@ -8,7 +8,7 @@ import ContactEmail from '@/components/policy/ContactEmail'
 // The date this text last changed in substance. It merged the template's two
 // donation policies into this one (FFC footer standard: one donation policy per
 // site, branded to the site's own organization).
-const EFFECTIVE_DATE = 'October 14, 2026'
+const EFFECTIVE_DATE = 'December 25, 2026'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Donation Policy',
@@ -64,9 +64,9 @@ export default function DonationPolicy() {
           ) : (
             <p>
               {name}
-              {einClause} has not yet received IRS recognition as a 501(c)(3) organization, so
-              donations may not be tax-deductible. Please consult a tax advisor before claiming a
-              deduction.
+              {einClause} does not state its current federal tax status on this website, so
+              donations may not be tax-deductible. Please ask us, and consult a tax advisor, before
+              claiming a deduction.
             </p>
           )}
 

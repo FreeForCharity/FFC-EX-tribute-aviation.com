@@ -38,6 +38,7 @@ export const POLICY_ROUTES = [
 ];
 
 export const WRAP_MARKER = 'ffc-policy-content';
+const ORIGIN = 'https://tribute-aviation.com';
 
 /**
  * Find the element that opens at `start` (index of its `<`) and return the
@@ -230,7 +231,7 @@ export function wrapPolicyPage(shellHtml, policyHtml, route, depthOverride) {
   if (route) {
     out = out.replace(
       /<\/title>/i,
-      () => `</title><link rel="canonical" href="/${route}${depthOverride === 0 ? '' : '/'}">`,
+      () => `</title><link rel="canonical" href="${ORIGIN}/${route}${depthOverride === 0 ? '' : '/'}">`,
     );
   }
   return clearCurrentMenuItem(out);

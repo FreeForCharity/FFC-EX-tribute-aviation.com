@@ -23,8 +23,6 @@ export default function TermsOfService() {
           <h1 className="text-[30px] text-[#333] pb-[10px] leading-[1em] font-[500]">
             {siteConfig.name} Terms of Service
           </h1>
-          <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">&nbsp;</p>
-          <p className="text-[14px] text-[#666] pb-[10px] leading-[24px] font-[500]">&nbsp;</p>
 
           {/* Empty spacing removed — use margin if needed */}
 
