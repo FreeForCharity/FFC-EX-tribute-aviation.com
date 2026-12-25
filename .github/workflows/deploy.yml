@@ -103,10 +103,10 @@ jobs:
           # silently disappears from the published site.
           NEXT_PUBLIC_GITHUB_REPOSITORY: ${{ github.repository }}
 
-      - name: Publish the holding page instead of the full website
+      - name: Publish the closed-down page instead of the full website
         # The full copy stays in public/. Remove this step, and restore the
         # smoke check below, to bring the whole website back.
-        run: node scripts/ffc-holding-page.mjs out
+        run: node scripts/ffc-closed-page.mjs out
 
       - name: Upload artifact for Pages
         uses: actions/upload-pages-artifact@v5
@@ -150,8 +150,8 @@ jobs:
         # /), robots.txt, sitemap.xml, manifest, branded 404, and favicons.
         # The script lives in the repo so it's runnable locally too:
         #   node scripts/smoke-check.mjs https://your-site.example
-        # While the holding page is up, only that page is checked.
-        run: node scripts/ffc-holding-page.mjs --check "$DEPLOY_URL"
+        # While the closed-down page is up, only that page is checked.
+        run: node scripts/ffc-closed-page.mjs --check "$DEPLOY_URL"
 
   notify-failure:
     name: Notify on production deploy failure
