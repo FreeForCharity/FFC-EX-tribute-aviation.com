@@ -213,7 +213,7 @@
           return label(form, f) + ': ' + f.value.trim()
         })
         .join('\r\n')
-      var href = 'mailto:' + to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body)
+      var href = 'mailto:' + encodeURIComponent(to).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body)
       window.location.href = href
       showNext(form, to, subject, body, href)
     },
