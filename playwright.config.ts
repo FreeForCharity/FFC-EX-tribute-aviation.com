@@ -50,6 +50,8 @@ function findChromiumExecutable(): string | undefined {
 export default defineConfig({
   testDir: './tests',
   testMatch: [
+    'clone-smoke.spec.ts',
+    'clone-extras.spec.ts',
     'footer-only.spec.ts',
     'social-links.spec.ts',
     'copyright.spec.ts',

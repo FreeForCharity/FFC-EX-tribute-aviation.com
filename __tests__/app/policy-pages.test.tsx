@@ -84,7 +84,7 @@ describe('Policy page rendering', () => {
     expect(container.textContent).toContain(
       siteConfig.taxStatusLabel.trim()
         ? `${siteConfig.name} is a qualified 501(c)(3) nonprofit organization${einClause}.`
-        : `${siteConfig.name}${einClause} has not yet received IRS recognition`
+        : `${siteConfig.name}${einClause} does not state its current federal tax status`
     )
   })
 
@@ -101,7 +101,7 @@ describe('Policy page rendering', () => {
         expect(container.textContent).toContain(
           taxStatusLabel
             ? `${siteConfig.name} is a qualified 501(c)(3) nonprofit organization.`
-            : `${siteConfig.name} has not yet received IRS recognition`
+            : `${siteConfig.name} does not state its current federal tax status`
         )
         unmount()
       }
